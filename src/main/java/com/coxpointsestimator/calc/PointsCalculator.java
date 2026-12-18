@@ -25,7 +25,6 @@ public final class PointsCalculator
 	static final int ICE_DEMON_KINDLING_POINTS = 6_760;
 	static final int KINDLING_FOR_MAX_POINTS = 182;
 	static final int SOLO_KINDLING_TO_FREE = 54;
-	static final int MAX_ICEFIENDS = 4;
 	static final int POINTS_PER_GRUB = 115;
 	static final int CM_BONUS_PER_PLAYER = 5_000;
 
@@ -36,6 +35,7 @@ public final class PointsCalculator
 	public static Estimate calculate(RaidInputs in)
 	{
 		int scale = in.getScale();
+		int accounts = in.getAccounts();
 		boolean cm = in.getMode() == RaidMode.CHALLENGE;
 		double combatMult = cm ? in.getCmCombatPercent() / 100.0 : 1.0;
 
@@ -86,7 +86,7 @@ public final class PointsCalculator
 
 		if (cm && in.isCmInTime())
 		{
-			rows.add(new Estimate.Row("CM time bonus", CM_BONUS_PER_PLAYER * scale, "5,000 per player", -1, null));
+			rows.add(new Estimate.Row("CM time bonus", CM_BONUS_PER_PLAYER * accounts, "5,000 per player", -1, null));
 		}
 
 		int team = 0;
@@ -101,8 +101,8 @@ public final class PointsCalculator
 		UniqueResult uniques = UniqueCalculator.calculate(team, personal, in.getMode(), cm && in.isCmInTime());
 
 		return new Estimate(rows, team, personal,
-			grubsToFinish(scale), grubsForMaxPoints(thievingMax), thievingMax,
-			kindlingToFree(scale, in.getKindlingPerPerson()), KINDLING_FOR_MAX_POINTS,
+			grubsToFinish(accounts), grubsForMaxPoints(thievingMax), thievingMax,
+			kindlingToFree(accounts, in.getKindlingPerPerson()), KINDLING_FOR_MAX_POINTS,
 			sipCap, foodCap, uniques);
 	}
 
@@ -118,16 +118,17 @@ public final class PointsCalculator
 		return (int) Math.ceil(maxPoints / (double) POINTS_PER_GRUB);
 	}
 
-	public static int grubsToFinish(int scale)
+	public static int grubsToFinish(int accounts)
 	{
-		return scale <= 1 ? 30 : 16 * scale;
+		// Accounts in the raid, not the scale set on the recruitment board.
+		return accounts <= 1 ? 30 : 16 * accounts;
 	}
 
-	public static int kindlingToFree(int scale, int perPerson)
+	public static int kindlingToFree(int accounts, int perPerson)
 	{
-		// One icefiend per account, capped at four (OSRS Wiki); icefiends drain the braziers,
-		// so the kindling needed stops growing after four accounts.
-		return scale <= 1 ? SOLO_KINDLING_TO_FREE : Math.max(SOLO_KINDLING_TO_FREE, perPerson * Math.min(scale, MAX_ICEFIENDS));
+		// Braziers burn faster with more players in the raid (OSRS Wiki), so this keeps growing with accounts.
+		// No exact team formula is published; guides suggest 25-30 kindling per person.
+		return accounts <= 1 ? SOLO_KINDLING_TO_FREE : perPerson * accounts;
 	}
 
 	/** Lizardman shamans by raid scale at the start of the raid (OSRS Wiki Strategies table). */

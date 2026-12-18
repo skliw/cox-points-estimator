@@ -3,7 +3,7 @@
 A RuneLite side panel that estimates the points a Chambers of Xeric raid will produce (Normal, Normal full layout, or Challenge Mode) and turns them into purple chances. Everything lives in the side panel; there are no plugin settings.
 
 ## Features
-- **Raid size:** participants and alts (up to 100 accounts in total).
+- **Raid size:** participants, alts, and any added scale the leader set on the recruitment board (total scale up to 100). Grubs and kindling follow the accounts in the raid; monster HP and spawns follow the total scale.
 - **Layout:** build a Normal layout from monster icons (rooms can repeat, drag to reorder), or load it from the raid you are in. Challenge Mode and Normal (full layout) use the fixed full layout.
 - **Room helpers:** grubs to finish Thieving, kindling to free the Ice Demon, lizardman shaman and Skeletal Mystic spawn counts, and a Tightrope rope skip option that adjusts the points.
 - **Potions + Food:** overload and other potion sips and food eaten, with the scale-based caps applied.

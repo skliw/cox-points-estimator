@@ -69,7 +69,8 @@ public class CalculatorTest
 		assertEquals(12_300, PointsCalculator.thievingMaxPoints(495));
 		assertEquals(107, PointsCalculator.grubsForMaxPoints(12_300));
 		assertEquals(54, PointsCalculator.kindlingToFree(1, 28));
-		assertEquals(112, PointsCalculator.kindlingToFree(5, 28));
+		assertEquals(140, PointsCalculator.kindlingToFree(5, 28));
+		assertEquals(2_800, PointsCalculator.kindlingToFree(100, 28));
 		assertEquals(56, PointsCalculator.kindlingToFree(2, 28));
 	}
 
@@ -169,5 +170,29 @@ public class CalculatorTest
 		in.setMode(RaidMode.CHALLENGE);
 		Estimate cm = PointsCalculator.calculate(in);
 		assertEquals(0, cm.getRows().stream().filter(r -> r.getName().equals(Room.TIGHTROPE.getDisplayName())).findFirst().get().getPoints());
+	}
+
+	@Test
+	public void addedScaleRaisesMonstersButNotGrubsOrKindling()
+	{
+		RaidInputs plain = new RaidInputs();
+		plain.setParticipants(3);
+		plain.setRooms(Arrays.asList(Room.TEKTON, Room.THIEVING, Room.ICE_DEMON));
+		RaidInputs scaled = new RaidInputs();
+		scaled.setParticipants(3);
+		scaled.setAddedScale(12);
+		scaled.setRooms(plain.getRooms());
+		assertEquals(3, scaled.getAccounts());
+		assertEquals(15, scaled.getScale());
+		Estimate a = PointsCalculator.calculate(plain);
+		Estimate b = PointsCalculator.calculate(scaled);
+		assertEquals(48, b.getGrubsToFinish());
+		assertEquals(84, b.getKindlingToFree());
+		assertEquals(a.getGrubsToFinish(), b.getGrubsToFinish());
+		assertEquals(a.getKindlingToFree(), b.getKindlingToFree());
+		assertEquals(a.getThievingMaxPoints(), b.getThievingMaxPoints());
+		assertTrue(b.getRows().get(0).getPoints() > a.getRows().get(0).getPoints());
+		scaled.setAddedScale(100);
+		assertEquals(100, scaled.getScale());
 	}
 }

@@ -15,6 +15,8 @@ public class RaidInputs
 	private RaidMode mode = RaidMode.NORMAL;
 	private int participants = 1;
 	private int alts = 0;
+	/** Extra scale the leader set on the recruitment board, on top of the accounts in the raid. */
+	private int addedScale = 0;
 	private boolean cmInTime = true;
 	private RopeSkip ropeSkip = RopeSkip.NONE;
 	private List<Room> rooms = new ArrayList<>();
@@ -28,12 +30,19 @@ public class RaidInputs
 	private int otherPotionPointsPerSip = 150;
 	private int kindlingPerPerson = 28;
 
-	/** The game caps a raid at 100 accounts (participants + alts). */
+	/** The game caps a raid at scale 100 (accounts + added scale). */
 	public static final int MAX_RAID_SIZE = 100;
 
-	public int getScale()
+	/** Accounts actually in the raid. Drives grubs, kindling and other per-player amounts. */
+	public int getAccounts()
 	{
 		return Math.max(1, Math.min(MAX_RAID_SIZE, participants + alts));
+	}
+
+	/** Scale the raid was started at. Drives monster hitpoints, spawn counts and Olm. */
+	public int getScale()
+	{
+		return Math.min(MAX_RAID_SIZE, getAccounts() + Math.max(0, addedScale));
 	}
 
 	/**

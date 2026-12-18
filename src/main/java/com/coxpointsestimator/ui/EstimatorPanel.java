@@ -66,6 +66,7 @@ public class EstimatorPanel extends PluginPanel
 	// Raid size
 	private final JSpinner participants = spinner(1, 1, 100);
 	private final JSpinner alts = spinner(0, 0, 100);
+	private final JSpinner addedScale = spinner(0, 0, 99);
 	private final JLabel scaleLabel = new JLabel();
 
 	// Layout
@@ -117,8 +118,11 @@ public class EstimatorPanel extends PluginPanel
 		JPanel raid = section(content, "Raid size");
 		raid.add(row("Participants", participants));
 		raid.add(row("Alts", alts));
+		JComponent addedScaleRow = row("Added scale", addedScale);
+		addedScaleRow.setToolTipText(html("Extra scale set on the recruitment board, without extra accounts.<br>Raises monster HP and spawns, but not grubs or kindling."));
+		raid.add(addedScaleRow);
 		scaleLabel.setForeground(Color.WHITE);
-		raid.add(row("Scale", scaleLabel));
+		raid.add(row("Total scale", scaleLabel));
 
 		// 2. Layout
 		JPanel layout = section(content, "Layout");
@@ -205,6 +209,11 @@ public class EstimatorPanel extends PluginPanel
 			updateSizeLimits();
 			changed();
 		});
+		addedScale.addChangeListener(e ->
+		{
+			updateSizeLimits();
+			changed();
+		});
 		alts.addChangeListener(e ->
 		{
 			updateSizeLimits();
@@ -236,18 +245,17 @@ public class EstimatorPanel extends PluginPanel
 		changed();
 	}
 
-	/** Keeps participants + alts within the 100-account raid cap. */
+	/** Keeps participants + alts + added scale within the raid cap of 100. */
 	private void updateSizeLimits()
 	{
 		int p = (Integer) participants.getValue();
-		int a = (Integer) alts.getValue();
-		if (p + a > RaidInputs.MAX_RAID_SIZE)
-		{
-			a = RaidInputs.MAX_RAID_SIZE - p;
-			alts.setValue(a);
-		}
-		((SpinnerNumberModel) participants.getModel()).setMaximum(RaidInputs.MAX_RAID_SIZE - a);
-		((SpinnerNumberModel) alts.getModel()).setMaximum(RaidInputs.MAX_RAID_SIZE - p);
+		int a = Math.min((Integer) alts.getValue(), RaidInputs.MAX_RAID_SIZE - p);
+		int extra = Math.min((Integer) addedScale.getValue(), RaidInputs.MAX_RAID_SIZE - p - a);
+		alts.setValue(a);
+		addedScale.setValue(extra);
+		((SpinnerNumberModel) participants.getModel()).setMaximum(RaidInputs.MAX_RAID_SIZE - a - extra);
+		((SpinnerNumberModel) alts.getModel()).setMaximum(RaidInputs.MAX_RAID_SIZE - p - extra);
+		((SpinnerNumberModel) addedScale.getModel()).setMaximum(RaidInputs.MAX_RAID_SIZE - p - a);
 	}
 
 	private void changed()
@@ -448,7 +456,7 @@ public class EstimatorPanel extends PluginPanel
 		if (list.contains(Room.ICE_DEMON))
 		{
 			puzzleHelpers.add(subheading("Ice Demon"));
-			puzzleHelpers.add(statRow(ItemID.RAIDS_WOOD, "Kindling to free", INT.format(est.getKindlingToFree())));
+			puzzleHelpers.add(statRow(ItemID.RAIDS_WOOD, "Kindling to free", (readInputs().getAccounts() > 1 ? "~" : "") + INT.format(est.getKindlingToFree())));
 		}
 		int scale = readInputs().getScale();
 		if (list.contains(Room.SHAMANS) || list.contains(Room.MYSTICS))
@@ -588,6 +596,7 @@ public class EstimatorPanel extends PluginPanel
 		in.setMode((RaidMode) modeBox.getSelectedItem());
 		in.setParticipants((Integer) participants.getValue());
 		in.setAlts((Integer) alts.getValue());
+		in.setAddedScale((Integer) addedScale.getValue());
 		in.setCmInTime(cmInTime.isSelected());
 		in.setRopeSkip((RopeSkip) ropeSkip.getSelectedItem());
 		in.setRooms(new ArrayList<>(rooms));
@@ -601,6 +610,7 @@ public class EstimatorPanel extends PluginPanel
 		set("mode", ((RaidMode) modeBox.getSelectedItem()).name());
 		set("participants", participants.getValue());
 		set("alts", alts.getValue());
+		set("addedScale", addedScale.getValue());
 		set("cmInTime", cmInTime.isSelected());
 		set("ropeSkip", ((RopeSkip) ropeSkip.getSelectedItem()).name());
 		StringBuilder sb = new StringBuilder();
@@ -628,6 +638,7 @@ public class EstimatorPanel extends PluginPanel
 			}
 			participants.setValue(getInt("participants", 1, 1, 100));
 			alts.setValue(getInt("alts", 0, 0, 100));
+			addedScale.setValue(getInt("addedScale", 0, 0, 99));
 			cmInTime.setSelected(Boolean.parseBoolean(get("cmInTime", "true")));
 			try
 			{
